@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Image Upload & Preview</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            max-width: 420px;
+        }
+        #preview {
+            width: 180px;
+            height: 180px;
+            border: 2px solid #ccc;
+            border-radius: 10px;
+            object-fit: cover;
+            display: block;
+            margin-top: 15px;
+            background: #f3f3f3;
+        }
+        .controls {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        button {
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+        .hint {
+            font-size: 0.9rem;
+            color: #555;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Upload Profile Picture</h2>
+
+    <label for="imageUpload">Choose an image (max 2 MB):</label>
+    <div class="controls">
+        <input type="file" id="imageUpload" accept="image/*">
+        <button id="removeBtn" type="button">Remove</button>
+    </div>
+
+    <img id="preview" src="" alt="Image Preview">
+
+    <div class="hint">Select a different image anytime — it will be saved in your browser's localStorage.</div>
+
+    <script>
+        const fileInput = document.getElementById("imageUpload");
+        const preview = document.getElementById("preview");
+        const removeBtn = document.getElementById("removeBtn");
+        const STORAGE_KEY = "profileImage";
+        const MAX_BYTES = 2 * 1024 * 1024; // 2 MB
+
+        // Load saved image from localStorage on page load
+        const savedImage = localStorage.getItem(STORAGE_KEY);
+        if (savedImage) {
+            preview.src = savedImage;
+        }
+
+        // When user selects a new image
+        fileInput.addEventListener("change", function() {
+            const file = this.files && this.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                alert("Please select an image file.");
+                fileInput.value = "";
+                return;
+            }
+
+            if (file.size > MAX_BYTES) {
+                alert("Image is too large. Please select an image smaller than 2 MB.");
+                fileInput.value = "";
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                // Save to localStorage
+                try {
+                    localStorage.setItem(STORAGE_KEY, e.target.result);
+                } catch (err) {
+                    console.warn("Could not save image to localStorage:", err);
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Remove stored image
+        removeBtn.addEventListener("click", function() {
+            localStorage.removeItem(STORAGE_KEY);
+            preview.src = "";
+            fileInput.value = "";
+        });
+    </script>
+
+</body>
+</html>
